@@ -6,7 +6,7 @@ require (
 	github.com/Thiht/transactor v1.1.0
 	github.com/aneshas/tx/v2 v2.3.0
 	github.com/avito-tech/go-transaction-manager/drivers/sql/v2 v2.0.0
-	github.com/avito-tech/go-transaction-manager/trm/v2 v2.0.0-rc9.2
+	github.com/avito-tech/go-transaction-manager/trm/v2 v2.0.2
 	github.com/lib/pq v1.10.9
 	github.com/metalfm/transactor/driver/sql/trm v1.0.1
 	github.com/stretchr/testify v1.11.1
