@@ -75,21 +75,21 @@ Example usage:
 package example
 
 type repoTx interface {
-	CreateUser(ctx context.Context, name string) error
-	CreateOrder(ctx context.Context, items []string) error
+    CreateUser(ctx context.Context, name string) error
+    CreateOrder(ctx context.Context, items []string) error
 }
 err := transactor.InTx(ctx, func (repo repoTx) error {
-	err := repo.CreateUser(ctx, "John Doe")
-	if err != nil {
-		return err
-	}
+    err := repo.CreateUser(ctx, "John Doe")
+    if err != nil {
+        return err
+    }
 
-	err = repo.CreateOrder(ctx, []string{"item1", "item2"})
-	if err != nil {
-		return err
-	}
+    err = repo.CreateOrder(ctx, []string{"item1", "item2"})
+    if err != nil {
+        return err
+    }
 
-	return nil
+    return nil
 })
 ```
 
@@ -109,24 +109,24 @@ The `trm.Transaction` interface, which extends `trm.Query`, is used for transact
 package trm
 
 import (
-	"context"
-	"database/sql"
+    "context"
+    "database/sql"
 )
 
 // Query — interface for executing SQL queries.
 type Query interface {
-	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
-	PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)
-	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
-	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+    ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+    PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)
+    QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+    QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
 // Transaction — interface for transaction management.
 // Extends Query and adds Commit and Rollback methods.
 type Transaction interface {
-	Query
-	Commit() error
-	Rollback() error
+    Query
+    Commit() error
+    Rollback() error
 }
 ```
 
@@ -141,21 +141,21 @@ Example implementation of the factory method:
 package example
 
 import (
-	"github.com/metalfm/transactor/driver/sql/trm"
+    "github.com/metalfm/transactor/driver/sql/trm"
 )
 
 type RepoUser struct {
-	q trm.Query
+    q trm.Query
 }
 
 func NewRepoUser(q trm.Query) *RepoUser {
-	return &RepoUser{q}
+    return &RepoUser{q}
 }
 
 // WithTx example of a factory method
 // all methods of *RepoUser will be called within the transaction
 func (slf *RepoUser) WithTx(tx trm.Transaction) *RepoUser {
-	return &RepoUser{q: tx}
+    return &RepoUser{q: tx}
 }
 ```
 
@@ -171,7 +171,7 @@ Incorrect implementation:
 
 ```go
 func (slf *RepoUser) WithTx(tx trm.Transaction) *RepoUser {
-	return slf
+    return slf
 }
 ```
 
@@ -179,7 +179,7 @@ Correct implementation:
 
 ```go
 func (slf *RepoUser) WithTx(tx trm.Transaction) *RepoUser {
-	return &RepoUser{q: tx}
+    return &RepoUser{q: tx}
 }
 ```
 
@@ -193,27 +193,27 @@ interface for working with them, including performing operations within a single
 package example
 
 import (
-	"github.com/metalfm/transactor/driver/sql/trm"
+    "github.com/metalfm/transactor/driver/sql/trm"
 )
 
 type Adapter struct {
-	repoUser  *RepoUser
-	repoOrder *RepoOrder
+    repoUser  *RepoUser
+    repoOrder *RepoOrder
 }
 
 func NewAdapter(repoUser *svc.RepoUser, repoOrder *svc.RepoOrder) *Adapter {
-	return &Adapter{
-		repoUser:  repoUser,
-		repoOrder: repoOrder,
-	}
+    return &Adapter{
+        repoUser:  repoUser,
+        repoOrder: repoOrder,
+    }
 }
 
 // WithTx example of a factory method for combining logic from multiple repositories
 func (slf *Adapter) WithTx(tx trm.Transaction) *Adapter {
-	return &Adapter{
-		repoUser:  slf.repoUser.WithTx(tx),
-		repoOrder: slf.repoOrder.WithTx(tx),
-	}
+    return &Adapter{
+        repoUser:  slf.repoUser.WithTx(tx),
+        repoOrder: slf.repoOrder.WithTx(tx),
+    }
 }
 ```
 
@@ -242,51 +242,51 @@ Example:
 package app
 
 import (
-	"context"
-	"fmt"
-	"github.com/metalfm/transactor/tr"
+    "context"
+    "fmt"
+    "github.com/metalfm/transactor/tr"
 )
 
 // repoTx declares dependencies for business logic
 // all repository methods that will be used within the transaction
 type repoTx interface {
-	CreateUser(ctx context.Context, name string) error
-	CreateOrder(ctx context.Context, items []string) error
+    CreateUser(ctx context.Context, name string) error
+    CreateOrder(ctx context.Context, items []string) error
 }
 
 type inTx func(context.Context, func(repoTx) error) error
 
 type Service struct {
-	inTx inTx
+    inTx inTx
 }
 
 func NewService[T repoTx](tr tr.Transactor[T]) *Service {
-	return &Service{
-		inTx: func(ctx context.Context, fn func(repoTx) error) error {
-			return tr.InTx(ctx, func(r T) error { return fn(r) })
-		},
-	}
+    return &Service{
+        inTx: func(ctx context.Context, fn func(repoTx) error) error {
+            return tr.InTx(ctx, func(r T) error { return fn(r) })
+        },
+    }
 }
 
 func (slf *Service) Create(ctx context.Context, name string, items []string) error {
-	err := slf.inTx(ctx, func(r repoTx) error {
-		err := r.CreateUser(ctx, name)
-		if err != nil {
-			return fmt.Errorf("create user: %w", err)
-		}
+    err := slf.inTx(ctx, func(r repoTx) error {
+        err := r.CreateUser(ctx, name)
+        if err != nil {
+            return fmt.Errorf("create user: %w", err)
+        }
 
-		err = r.CreateOrder(ctx, items)
-		if err != nil {
-			return fmt.Errorf("create order: %w", err)
-		}
+        err = r.CreateOrder(ctx, items)
+        if err != nil {
+            return fmt.Errorf("create order: %w", err)
+        }
 
-		return nil
-	})
-	if err != nil {
-		return fmt.Errorf("create user & order: %w", err)
-	}
+        return nil
+    })
+    if err != nil {
+        return fmt.Errorf("create user & order: %w", err)
+    }
 
-	return nil
+    return nil
 }
 ```
 
