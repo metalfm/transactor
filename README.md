@@ -75,21 +75,21 @@ Example usage:
 package example
 
 type repoTx interface {
-	CreateUser(ctx context.Context, name string) error
-	CreateOrder(ctx context.Context, items []string) error
+    CreateUser(ctx context.Context, name string) error
+    CreateOrder(ctx context.Context, items []string) error
 }
 err := transactor.InTx(ctx, func (repo repoTx) error {
-	err := repo.CreateUser(ctx, "John Doe")
-	if err != nil {
-		return err
-	}
+    err := repo.CreateUser(ctx, "John Doe")
+    if err != nil {
+        return err
+    }
 
-	err = repo.CreateOrder(ctx, []string{"item1", "item2"})
-	if err != nil {
-		return err
-	}
+    err = repo.CreateOrder(ctx, []string{"item1", "item2"})
+    if err != nil {
+        return err
+    }
 
-	return nil
+    return nil
 })
 ```
 
@@ -109,24 +109,24 @@ The `trm.Transaction` interface, which extends `trm.Query`, is used for transact
 package trm
 
 import (
-	"context"
-	"database/sql"
+    "context"
+    "database/sql"
 )
 
 // Query — interface for executing SQL queries.
 type Query interface {
-	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
-	PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)
-	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
-	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+    ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+    PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)
+    QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+    QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
 // Transaction — interface for transaction management.
 // Extends Query and adds Commit and Rollback methods.
 type Transaction interface {
-	Query
-	Commit() error
-	Rollback() error
+    Query
+    Commit() error
+    Rollback() error
 }
 ```
 
@@ -141,21 +141,21 @@ Example implementation of the factory method:
 package example
 
 import (
-	"github.com/metalfm/transactor/driver/sql/trm"
+    "github.com/metalfm/transactor/driver/sql/trm"
 )
 
 type RepoUser struct {
-	q trm.Query
+    q trm.Query
 }
 
 func NewRepoUser(q trm.Query) *RepoUser {
-	return &RepoUser{q}
+    return &RepoUser{q}
 }
 
 // WithTx example of a factory method
 // all methods of *RepoUser will be called within the transaction
 func (slf *RepoUser) WithTx(tx trm.Transaction) *RepoUser {
-	return &RepoUser{q: tx}
+    return &RepoUser{q: tx}
 }
 ```
 
@@ -171,7 +171,7 @@ Incorrect implementation:
 
 ```go
 func (slf *RepoUser) WithTx(tx trm.Transaction) *RepoUser {
-	return slf
+    return slf
 }
 ```
 
@@ -179,7 +179,7 @@ Correct implementation:
 
 ```go
 func (slf *RepoUser) WithTx(tx trm.Transaction) *RepoUser {
-	return &RepoUser{q: tx}
+    return &RepoUser{q: tx}
 }
 ```
 
@@ -193,27 +193,27 @@ interface for working with them, including performing operations within a single
 package example
 
 import (
-	"github.com/metalfm/transactor/driver/sql/trm"
+    "github.com/metalfm/transactor/driver/sql/trm"
 )
 
 type Adapter struct {
-	repoUser  *RepoUser
-	repoOrder *RepoOrder
+    repoUser  *RepoUser
+    repoOrder *RepoOrder
 }
 
 func NewAdapter(repoUser *svc.RepoUser, repoOrder *svc.RepoOrder) *Adapter {
-	return &Adapter{
-		repoUser:  repoUser,
-		repoOrder: repoOrder,
-	}
+    return &Adapter{
+        repoUser:  repoUser,
+        repoOrder: repoOrder,
+    }
 }
 
 // WithTx example of a factory method for combining logic from multiple repositories
 func (slf *Adapter) WithTx(tx trm.Transaction) *Adapter {
-	return &Adapter{
-		repoUser:  slf.repoUser.WithTx(tx),
-		repoOrder: slf.repoOrder.WithTx(tx),
-	}
+    return &Adapter{
+        repoUser:  slf.repoUser.WithTx(tx),
+        repoOrder: slf.repoOrder.WithTx(tx),
+    }
 }
 ```
 
@@ -242,51 +242,51 @@ Example:
 package app
 
 import (
-	"context"
-	"fmt"
-	"github.com/metalfm/transactor/tr"
+    "context"
+    "fmt"
+    "github.com/metalfm/transactor/tr"
 )
 
 // repoTx declares dependencies for business logic
 // all repository methods that will be used within the transaction
 type repoTx interface {
-	CreateUser(ctx context.Context, name string) error
-	CreateOrder(ctx context.Context, items []string) error
+    CreateUser(ctx context.Context, name string) error
+    CreateOrder(ctx context.Context, items []string) error
 }
 
 type inTx func(context.Context, func(repoTx) error) error
 
 type Service struct {
-	inTx inTx
+    inTx inTx
 }
 
 func NewService[T repoTx](tr tr.Transactor[T]) *Service {
-	return &Service{
-		inTx: func(ctx context.Context, fn func(repoTx) error) error {
-			return tr.InTx(ctx, func(r T) error { return fn(r) })
-		},
-	}
+    return &Service{
+        inTx: func(ctx context.Context, fn func(repoTx) error) error {
+            return tr.InTx(ctx, func(r T) error { return fn(r) })
+        },
+    }
 }
 
 func (slf *Service) Create(ctx context.Context, name string, items []string) error {
-	err := slf.inTx(ctx, func(r repoTx) error {
-		err := r.CreateUser(ctx, name)
-		if err != nil {
-			return fmt.Errorf("create user: %w", err)
-		}
+    err := slf.inTx(ctx, func(r repoTx) error {
+        err := r.CreateUser(ctx, name)
+        if err != nil {
+            return fmt.Errorf("create user: %w", err)
+        }
 
-		err = r.CreateOrder(ctx, items)
-		if err != nil {
-			return fmt.Errorf("create order: %w", err)
-		}
+        err = r.CreateOrder(ctx, items)
+        if err != nil {
+            return fmt.Errorf("create order: %w", err)
+        }
 
-		return nil
-	})
-	if err != nil {
-		return fmt.Errorf("create user & order: %w", err)
-	}
+        return nil
+    })
+    if err != nil {
+        return fmt.Errorf("create user & order: %w", err)
+    }
 
-	return nil
+    return nil
 }
 ```
 
@@ -334,52 +334,52 @@ and allocation count.
 
 | Metric     | Native      | ⚡ Transactor               | Avito                           | Aneshas                    | Thiht                      |
 |------------|-------------|----------------------------|---------------------------------|----------------------------|----------------------------|
-| **sec/op** | 261.9µ ± 1% | 264.1µ ± 5%    ~ (p=0.398) | 269.4µ ± 4%    +2.85% (p=0.002) | 263.3µ ± 1%    ~ (p=0.718) | 263.3µ ± 1%    ~ (p=0.201) |
+| **sec/op** | 289.6µ ± 4% | 284.5µ ± 2% -1.75% (p=0.025) | 288.6µ ± 2% ~ (p=0.383) | 283.4µ ± 1% -2.14% (p=0.006) | 285.8µ ± 1% ~ (p=0.086) |
 
 #### Memory Consumption (B/op)
 
 | Metric   | Native     | ⚡ Transactor         | Avito                  | Aneshas              | Thiht                 |
 |----------|------------|----------------------|------------------------|----------------------|-----------------------|
-| **B/op** | 833.0 ± 2% | 914.0 ± 2%    +9.72% | 1454.5 ± 2%    +74.61% | 912.0 ± 2%    +9.48% | 940.5 ± 1%    +12.91% |
+| **B/op** | 1.185Ki ± 3% | 1.277Ki ± 1% +7.75% | 1.823Ki ± 2% +53.81% | 1.283Ki ± 1% +8.28% | 1.312Ki ± 2% +10.71% |
 
 #### Allocation Count (allocs/op)
 
 | Metric        | Native     | ⚡ Transactor          | Avito                 | Aneshas               | Thiht                 |
 |---------------|------------|-----------------------|-----------------------|-----------------------|-----------------------|
-| **allocs/op** | 18.00 ± 0% | 21.00 ± 0%    +16.67% | 33.00 ± 0%    +83.33% | 21.00 ± 5%    +16.67% | 22.00 ± 0%    +22.22% |
+| **allocs/op** | 30.00 ± 3% | 33.00 ± 3% +10.00% | 46.00 ± 0% +53.33% | 34.00 ± 3% +13.33% | 34.50 ± 1% +15.00% |
 
 ### Benchmark Analysis
 
 #### Execution Time (`sec/op`):
 
-- **native**: 261.9µs ± 1% — baseline performance.
-- **⚡ transactor**: 264.1µs ± 5% — a slight increase, statistically insignificant (p=0.398).
-- **avito**: 269.4µs ± 4% — an increase of **2.85%**, statistically significant (p=0.002).
-- **aneshas**: 263.3µs ± 1% — close to native, statistically insignificant (p=0.718).
-- **Thiht**: 263.3µs ± 1% — close to native, statistically insignificant (p=0.201).
+- **native**: 289.6µs ± 4% — baseline performance.
+- **⚡ transactor**: 284.5µs ± 2% — slightly faster than native in this run (-1.75%, p=0.025).
+- **avito**: 288.6µs ± 2% — close to native, statistically insignificant (p=0.383).
+- **aneshas**: 283.4µs ± 1% — slightly faster than native in this run (-2.14%, p=0.006).
+- **Thiht**: 285.8µs ± 1% — close to native, statistically insignificant (p=0.086).
 
 #### Memory Consumption (`B/op`):
 
-- **native**: 833.0 B ± 2% — baseline memory usage.
-- **⚡ transactor**: 914.0 B ± 2% — an **9.72%** increase.
-- **avito**: 1454.5 B ± 2% — a **74.61%** increase.
-- **aneshas**: 912.0 B ± 2% — an **9.48%** increase.
-- **Thiht**: 940.5 B ± 1% — a **12.91%** increase.
+- **native**: 1.185 KiB ± 3% — baseline memory usage.
+- **⚡ transactor**: 1.277 KiB ± 1% — a **7.75%** increase.
+- **avito**: 1.823 KiB ± 2% — a **53.81%** increase.
+- **aneshas**: 1.283 KiB ± 1% — an **8.28%** increase.
+- **Thiht**: 1.312 KiB ± 2% — a **10.71%** increase.
 
 #### Allocation Count (`allocs/op`):
 
-- **native**: 18.00 ± 0% — baseline allocation count.
-- **⚡ transactor**: 21.00 ± 0% — an **16.67%** increase.
-- **avito**: 33.00 ± 0% — an **83.33%** increase.
-- **aneshas**: 21.00 ± 5% — an **16.67%** increase.
-- **Thiht**: 22.00 ± 0% — an **22.22%** increase.
+- **native**: 30.00 ± 3% — baseline allocation count.
+- **⚡ transactor**: 33.00 ± 3% — a **10.00%** increase.
+- **avito**: 46.00 ± 0% — a **53.33%** increase.
+- **aneshas**: 34.00 ± 3% — a **13.33%** increase.
+- **Thiht**: 34.50 ± 1% — a **15.00%** increase.
 
 ### Overall Conclusion
 
 - **native** remains the baseline for performance.
-- **⚡ transactor** introduces moderate overhead in memory and allocations while maintaining comparable execution times.
-- **avito** significantly increases memory consumption and allocation count, which may be critical for high-load systems.
-- **aneshas** and **Thiht** show similar results, with `Thiht` consuming slightly more memory and allocations.
+- **⚡ transactor** introduces moderate overhead in memory and allocations while keeping execution time close to native.
+- **avito** has the highest memory consumption and allocation count in this benchmark.
+- **aneshas** and **Thiht** show similar memory and allocation profiles, with `Thiht` consuming slightly more.
 
 ✅ **`transactor` remains an optimal choice** for projects requiring a balance between performance, memory consumption, and architectural clarity.
 
