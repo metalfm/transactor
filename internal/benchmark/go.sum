@@ -7,8 +7,8 @@ github.com/Thiht/transactor v1.1.0 h1:+8tBw22C8a7KjVykw4BbeEmqQbEN6jzI/0YdazMPYM
 github.com/Thiht/transactor v1.1.0/go.mod h1:/ToWJvAI8rvnZKq25E7bZ3NZKUz2ONBzIKdToV8PLCE=
 github.com/aneshas/tx/v2 v2.3.0 h1:GQYoGXQjnoSMiv9Go6L8bec2E7u/OOrS8Km3Gs0NHME=
 github.com/aneshas/tx/v2 v2.3.0/go.mod h1:n5QbsKIrPzuDGF5EQy/jYMjbU1BiCxlxJRgUQ0iKhFI=
-github.com/avito-tech/go-transaction-manager/drivers/sql/v2 v2.0.2 h1:MAXBG+TUe8C37umP8Pz3h0C/lEJ5rZZm7pE8ugevhFQ=
-github.com/avito-tech/go-transaction-manager/drivers/sql/v2 v2.0.2/go.mod h1:I77XhO27RQH5/gx28ROqhNIeTc5FNoR9AavrV9kZPDs=
+github.com/avito-tech/go-transaction-manager/drivers/sql/v2 v2.0.4 h1:RtUyoxw9ftCaTkmlquIcIAqel1iB+PGofkLeulL7f8c=
+github.com/avito-tech/go-transaction-manager/drivers/sql/v2 v2.0.4/go.mod h1:I77XhO27RQH5/gx28ROqhNIeTc5FNoR9AavrV9kZPDs=
 github.com/avito-tech/go-transaction-manager/trm/v2 v2.0.2 h1:1x77jlbvB1e9Jh5T0YQy0ZHoh4gXTKI6DmDEBG+BCv4=
 github.com/avito-tech/go-transaction-manager/trm/v2 v2.0.2/go.mod h1:RftHdsefhv39lGvjmsqM5xB15n/tiQxlw1sLYusF3yg=
 github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
